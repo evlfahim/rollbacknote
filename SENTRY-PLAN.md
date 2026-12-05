@@ -26,7 +26,7 @@ TypeScript/Node (CLI + VS Code extension), local JSON/SQLite storage, vitest for
 VS Code extension wrapping the same core library: core logic (snapshot, risk scoring, rollback command) lives in a framework-free `core/` module with no VS Code imports, so the extension is a thin UI shell; the CLI and extension share it, and the core can be reused in any Node tool.
 
 ## Steps
-- [ ] 1. Scaffold npm project with TypeScript, vitest, and a core/ module; run `npm test` to confirm the runner works
+- [x] 1. Scaffold npm project with TypeScript, vitest, and a core/ module; run `npm test` to confirm the runner works
 - [ ] 2. Implement the snapshot store (JSON file) with record/get/list operations and tests
 - [ ] 3. Implement deterministic risk scoring from release metadata and tests
 - [ ] 4. Implement rollback command generation from the last known-good snapshot and tests

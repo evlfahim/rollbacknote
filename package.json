@@ -1,0 +1,21 @@
+{
+  "name": "rollbacknote",
+  "version": "0.1.0",
+  "description": "Local-first rollback note for releases",
+  "type": "module",
+  "main": "dist/core/index.js",
+  "bin": {
+    "rollbacknote": "dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

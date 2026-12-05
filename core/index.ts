@@ -1,0 +1,5 @@
+export const CORE_VERSION = '0.1.0';
+
+export function coreHealth(): { ok: boolean; version: string } {
+  return { ok: true, version: CORE_VERSION };
+}
