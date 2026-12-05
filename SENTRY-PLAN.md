@@ -30,7 +30,7 @@ VS Code extension wrapping the same core library: core logic (snapshot, risk sco
 - [x] 2. Implement the snapshot store (JSON file) with record/get/list operations and tests
 - [x] 3. Implement deterministic risk scoring from release metadata and tests
 - [x] 4. Implement rollback command generation from the last known-good snapshot and tests
-- [ ] 5. Implement the CLI (record, check, rollback) and run it against a sample release
+- [x] 5. Implement the CLI (record, check, rollback) and run it against a sample release
 - [ ] 6. Add idempotent record/rollback keyed by release id and test re-runs
 - [ ] 7. Render the fixed note template (evidence, risk, rollback command) and test output
 - [ ] 8. Build the VS Code extension shell: status bar risk indicator and one-click copy rollback command
