@@ -4,3 +4,4 @@ export function coreHealth(): { ok: boolean; version: string } {
   return { ok: true, version: CORE_VERSION };
 }
 export * from './store.js';
+export * from './risk.js';
