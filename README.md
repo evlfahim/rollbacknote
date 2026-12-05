@@ -1,13 +1,20 @@
 # RollbackNote
 
-Local-first rollback note for releases. RollbackNote records the last known-good
-release state, scores the risk of the current one, and ends every note with a
-single copy-paste rollback command — no external service, no model calls.
+Local-first rollback note for releases: record the last known-good state, score the risk of the current one, and end every note with a single copy-paste rollback command.
+
+## Why it is better than the alternatives
+
+| Tool / approach | External service / API | Risk scoring | Persistent known-good snapshot | Rollback action |
+| --- | --- | --- | --- | --- |
+| AndersonBlake4023/devtools-release-knowledge-bot | Yes (embedding API + service) | No | Partial | No |
+| Vtcqms248016/devtools-dns-cutover | No | No | In-memory only | No |
+| Plain changelogs | No | No | No | No |
+| **RollbackNote** | **No (local JSON store)** | **Yes (deterministic)** | **Yes (JSON store)** | **Yes (one-line command)** |
 
 ## Features
 
 - Snapshot last known-good state (version, commit, config hash, timestamp) on every healthy release
-- Deterministic risk score from release metadata (change size, test status, rollback availability)
+- Deterministic risk score from release metadata (change size, test status, rollback availability) — no model calls
 - One-line rollback command generated from the snapshot (e.g. `releasectl rollback --to v1.4.2`)
 - Local-first JSON storage, no external service required
 - CLI: `rollbacknote record`, `rollbacknote check`, `rollbacknote rollback`
@@ -15,17 +22,14 @@ single copy-paste rollback command — no external service, no model calls.
 - Extractive note rendering: evidence, risk, rollback command in a fixed template
 - Idempotent record/rollback operations keyed by release id
 
-## Install / build
+## Install and run
 
 ```sh
 npm install
 npm run build
-npm test
 ```
 
-## CLI usage
-
-The CLI is built to `dist/cli/index.js` and exposed as the `rollbacknote` bin.
+CLI:
 
 ```sh
 # Record a healthy release snapshot (idempotent per release id)
@@ -39,36 +43,22 @@ rollbacknote check --change-size 42 --test-status pass --rollback-available
 rollbacknote rollback
 ```
 
-Options:
-
-- `--store PATH` — path to the JSON store (default: `./.rollbacknote.json` or `$ROLLBACKNOTE_STORE`)
-- `--help` — show usage
-
+Options: `--store PATH` (default `./.rollbacknote.json` or `$ROLLBACKNOTE_STORE`), `--help`.
 Exit codes: `0` success, `1` usage/runtime error.
 
-## VS Code extension
+VS Code extension: open the repo in VS Code and press F5 (or install the `extension/` folder). It shows a status bar item with the current release risk and provides `RollbackNote: Copy Rollback Command` and `RollbackNote: Refresh Risk Indicator`.
 
-The extension lives in `extension/` and wraps the same framework-free `core/`
-module. After `npm run build`, open the repo in VS Code and press F5 (or install
-the extension folder). It shows a status bar item with the current release risk
-and provides:
+## Tests
 
-- `RollbackNote: Copy Rollback Command` — copies the last-known-good rollback command to the clipboard
-- `RollbackNote: Refresh Risk Indicator` — re-reads the store and refreshes the status bar
-
-## Project layout
-
-```
-core/        Framework-free core library (store, risk, rollback, note)
-cli/         CLI entry point (thin shell over core)
-extension/   VS Code extension shell (thin UI over core)
-test/        vitest tests
+```sh
+npm test          # vitest
+npm run typecheck # tsc --noEmit
+npm run build     # tsc -> dist/
 ```
 
 ## Turning the core into a plugin
 
-The core is deliberately framework-free: `core/` has no VS Code or CLI imports
-and is exported from `core/index.ts`. To reuse it as a plugin in any Node tool:
+The core is deliberately framework-free: `core/` has no VS Code or CLI imports and is exported from `core/index.ts`. To reuse it in any Node tool:
 
 ```ts
 import { recordSnapshot, scoreRisk, rollbackCommand, renderNote } from 'rollbacknote';
@@ -79,19 +69,16 @@ const cmd = rollbackCommand(storePath);
 const note = renderNote({ snapshot, risk });
 ```
 
-- Import the built package (`dist/core/index.js`, exposed via `main`) or the
-  source directly with your bundler.
-- Pass an explicit store path (or set `ROLLBACKNOTE_STORE`) so the plugin never
-  writes outside the project.
-- Because record/rollback are idempotent per release id, plugins can safely
-  re-run on every release without duplicating state.
-- The extension and CLI are both thin shells over this same core, so any new
-  host (CI bot, release dashboard, another editor) can reuse it unchanged.
+- Import the built package (`dist/core/index.js`, exposed via `main`) or the source directly with your bundler.
+- Pass an explicit store path (or set `ROLLBACKNOTE_STORE`) so the plugin never writes outside the project.
+- Because record/rollback are idempotent per release id, plugins can safely re-run on every release without duplicating state.
+- The extension and CLI are both thin shells over this same core, so any new host (CI bot, release dashboard, another editor) can reuse it unchanged.
 
-## Development
+## Project layout
 
-```sh
-npm test          # vitest
-npm run typecheck # tsc --noEmit
-npm run build     # tsc -> dist/
+```
+core/        Framework-free core library (store, risk, rollback, note)
+cli/         CLI entry point (thin shell over core)
+extension/   VS Code extension shell (thin UI over core)
+test/        vitest tests
 ```
