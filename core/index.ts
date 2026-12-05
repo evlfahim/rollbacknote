@@ -6,3 +6,4 @@ export function coreHealth(): { ok: boolean; version: string } {
 export * from './store.js';
 export * from './risk.js';
 export * from './rollback.js';
+export * from './note.js';
