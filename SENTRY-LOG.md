@@ -1,0 +1,1 @@
+- 2026-12-05 12:05 Step 1 done: Scaffolded RollbackNote npm project: TypeScript (NodeNext ESM), vitest, core/ module with a health-check export, test/core.test.ts. npm test passes (1 test), tsc --noEmit clean. package.json devDependencies pinned to actually-installed versions (typescript ^7.0.2, vitest ^5.1.2, @types/node ^26.6.11).

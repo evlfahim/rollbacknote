@@ -9,7 +9,14 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "declaration": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "types": [
+      "node"
+    ]
   },
-  "include": ["core/**/*", "cli/**/*", "test/**/*"]
+  "include": [
+    "core/**/*",
+    "cli/**/*",
+    "test/**/*"
+  ]
 }

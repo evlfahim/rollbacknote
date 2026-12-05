@@ -27,7 +27,7 @@ VS Code extension wrapping the same core library: core logic (snapshot, risk sco
 
 ## Steps
 - [x] 1. Scaffold npm project with TypeScript, vitest, and a core/ module; run `npm test` to confirm the runner works
-- [ ] 2. Implement the snapshot store (JSON file) with record/get/list operations and tests
+- [x] 2. Implement the snapshot store (JSON file) with record/get/list operations and tests
 - [ ] 3. Implement deterministic risk scoring from release metadata and tests
 - [ ] 4. Implement rollback command generation from the last known-good snapshot and tests
 - [ ] 5. Implement the CLI (record, check, rollback) and run it against a sample release
