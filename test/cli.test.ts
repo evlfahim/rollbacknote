@@ -45,3 +45,14 @@ describe('CLI', () => {
     await expect(cli('rollback')).rejects.toMatchObject({ code: 1 });
   });
 });
+
+describe('CLI rollback idempotency', () => {
+  it('repeated rollback is idempotent (single rollback action)', async () => {
+    await cli('record', '--release-id', 'r1', '--version', 'v1.0.0', '--commit', 'abc', '--config-hash', 'h1');
+    await cli('rollback');
+    await cli('rollback');
+    const { readFile } = await import('node:fs/promises');
+    const data = JSON.parse(await readFile(store, 'utf8'));
+    expect(Object.keys(data.rollbacks)).toEqual(['r1']);
+  });
+});

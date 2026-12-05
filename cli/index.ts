@@ -118,6 +118,8 @@ async function cmdRollback(flags: Record<string, string | boolean>): Promise<num
     console.error('rollback: no healthy snapshot found; record a healthy release first');
     return 1;
   }
+  // Idempotent: recording the same release id overwrites, never duplicates.
+  await store.recordRollback(rb.releaseId, rb.command);
   console.log(rb.command);
   return 0;
 }

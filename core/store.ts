@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 export interface Snapshot {
@@ -19,26 +19,39 @@ export interface SnapshotInput {
   healthy?: boolean;
 }
 
+export interface RollbackAction {
+  releaseId: string;
+  command: string;
+  timestamp: string; // ISO
+}
+
 export interface SnapshotStore {
   record(input: SnapshotInput): Promise<Snapshot>;
   get(releaseId: string): Promise<Snapshot | undefined>;
   list(): Promise<Snapshot[]>;
+  recordRollback(releaseId: string, command: string, timestamp?: string): Promise<RollbackAction>;
+  getRollback(releaseId: string): Promise<RollbackAction | undefined>;
+  listRollbacks(): Promise<RollbackAction[]>;
 }
 
 interface StoreFile {
   version: 1;
   snapshots: Snapshot[];
+  rollbacks: Record<string, RollbackAction>;
 }
 
 export function createJsonStore(filePath: string): SnapshotStore {
   async function load(): Promise<StoreFile> {
     try {
       const raw = await readFile(filePath, 'utf8');
-      const parsed = JSON.parse(raw) as StoreFile;
-      if (!parsed || !Array.isArray(parsed.snapshots)) return { version: 1, snapshots: [] };
-      return { version: 1, snapshots: parsed.snapshots };
+      const parsed = JSON.parse(raw) as Partial<StoreFile>;
+      return {
+        version: 1,
+        snapshots: Array.isArray(parsed.snapshots) ? parsed.snapshots : [],
+        rollbacks: parsed.rollbacks && typeof parsed.rollbacks === 'object' ? parsed.rollbacks : {},
+      };
     } catch (err: any) {
-      if (err && err.code === 'ENOENT') return { version: 1, snapshots: [] };
+      if (err && err.code === 'ENOENT') return { version: 1, snapshots: [], rollbacks: {} };
       throw err;
     }
   }
@@ -47,7 +60,6 @@ export function createJsonStore(filePath: string): SnapshotStore {
     await mkdir(dirname(filePath), { recursive: true });
     const tmp = join(dirname(filePath), `.${Date.now()}-${Math.random().toString(36).slice(2)}.tmp`);
     await writeFile(tmp, JSON.stringify(data, null, 2) + '\n', 'utf8');
-    const { rename } = await import('node:fs/promises');
     await rename(tmp, filePath);
   }
 
@@ -78,6 +90,27 @@ export function createJsonStore(filePath: string): SnapshotStore {
     async list() {
       const data = await load();
       return [...data.snapshots].sort((a, b) => a.timestamp < b.timestamp ? -1 : a.timestamp > b.timestamp ? 1 : 0);
+    },
+    async recordRollback(releaseId, command, timestamp) {
+      if (!releaseId || !command) throw new Error('releaseId and command are required');
+      const data = await load();
+      const action: RollbackAction = {
+        releaseId,
+        command,
+        timestamp: timestamp ?? new Date().toISOString(),
+      };
+      // Idempotent: re-recording the same release id overwrites, never duplicates.
+      data.rollbacks[releaseId] = action;
+      await save(data);
+      return action;
+    },
+    async getRollback(releaseId) {
+      const data = await load();
+      return data.rollbacks[releaseId];
+    },
+    async listRollbacks() {
+      const data = await load();
+      return Object.values(data.rollbacks).sort((a, b) => a.timestamp < b.timestamp ? -1 : a.timestamp > b.timestamp ? 1 : 0);
     },
   };
 }
