@@ -33,6 +33,6 @@ VS Code extension wrapping the same core library: core logic (snapshot, risk sco
 - [x] 5. Implement the CLI (record, check, rollback) and run it against a sample release
 - [x] 6. Add idempotent record/rollback keyed by release id and test re-runs
 - [x] 7. Render the fixed note template (evidence, risk, rollback command) and test output
-- [ ] 8. Build the VS Code extension shell: status bar risk indicator and one-click copy rollback command
+- [x] 8. Build the VS Code extension shell: status bar risk indicator and one-click copy rollback command
 - [ ] 9. Add extension activation wiring and a smoke test for the core-to-extension boundary
 - [ ] 10. Write the README with run instructions and how to turn the core into a plugin

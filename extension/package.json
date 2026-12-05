@@ -1,0 +1,17 @@
+{
+  "name": "rollbacknote-extension",
+  "displayName": "RollbackNote",
+  "description": "Local-first rollback note for releases: status bar risk indicator and one-click rollback command copy.",
+  "version": "0.1.0",
+  "publisher": "rollbacknote",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension/src/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "rollbacknote.copyRollback", "title": "RollbackNote: Copy Rollback Command" },
+      { "command": "rollbacknote.refresh", "title": "RollbackNote: Refresh Risk Indicator" }
+    ]
+  }
+}
